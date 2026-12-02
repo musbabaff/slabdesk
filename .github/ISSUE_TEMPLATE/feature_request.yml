@@ -1,0 +1,11 @@
+name: Widget or Theme Request
+description: Propose a new widget plugin, AI agent parser, or hardware theme
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the widget, theme, or AI agent integration you would like to see.
+    validations:
+      required: true

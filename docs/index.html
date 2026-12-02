@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dieter">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SlabDesk — Interactive Hardware Desk Panel &amp; AI Agent HUD</title>
+<meta name="description" content="Turn any old iPhone, iPad, Android, or Kindle into a zero-install hardware desk panel and AI coding agent HUD over local Wi-Fi."/>
+<style>
+  :root {
+    --page-bg: #0f1115;
+    --page-panel: #171a21;
+    --page-line: #272c38;
+    --page-ink: #f3f5f8;
+    --page-muted: #9aa3b2;
+    --page-accent: #ff4d00;
+  }
+  [data-theme="dieter"] {
+    --bg:#e7e3db; --card:#faf8f4; --recess:#ece7df; --line:#cfc9bd; --ink:#181818; --muted:#68645c;
+    --accent:#ff4d00; --ok:#138a4b; --warn:#d97706; --blue:#1d5fd6;
+    --key-bg:linear-gradient(180deg,#fff 0%,#eae6de 100%); --key-shadow:0 4px 0 #bfb8ab,0 6px 12px rgba(0,0,0,.1);
+    --key-pressed:0 1px 0 #bfb8ab; --radius:14px;
+  }
+  [data-theme="oled"] {
+    --bg:#000; --card:#0c0d10; --recess:#14161b; --line:#23262f; --ink:#f3f5f8; --muted:#7c8596;
+    --accent:#ff571a; --ok:#22c55e; --warn:#f59e0b; --blue:#38bdf8;
+    --key-bg:linear-gradient(180deg,#1b1e25 0%,#111318 100%); --key-shadow:0 4px 0 #040507;
+    --key-pressed:0 1px 0 #040507; --radius:14px;
+  }
+  [data-theme="eink"] {
+    --bg:#fff; --card:#fff; --recess:#f2f2f2; --line:#111; --ink:#000; --muted:#333;
+    --accent:#000; --ok:#000; --warn:#000; --blue:#000;
+    --key-bg:#fff; --key-shadow:3px 3px 0 #000; --key-pressed:1px 1px 0 #000; --radius:4px;
+  }
+  [data-theme="amber"] {
+    --bg:#110b02; --card:#1f1404; --recess:#2b1c06; --line:#5a3c0c; --ink:#ffb000; --muted:#b07a14;
+    --accent:#ffcf40; --ok:#ffb000; --warn:#ff8c00; --blue:#ffd27d;
+    --key-bg:linear-gradient(180deg,#2b1c06 0%,#1d1203 100%); --key-shadow:0 4px 0 #090500;
+    --key-pressed:0 1px 0 #090500; --radius:10px;
+  }
+  [data-theme="cockpit"] {
+    --bg:#070d14; --card:#101c2b; --recess:#08111b; --line:#1e344d; --ink:#e2f1ff; --muted:#6f90b2;
+    --accent:#00e5ff; --ok:#2ef2a5; --warn:#ffc845; --blue:#4ea8ff;
+    --key-bg:linear-gradient(180deg,#16273b 0%,#0e1a28 100%); --key-shadow:0 4px 0 #050a10;
+    --key-pressed:0 1px 0 #050a10; --radius:12px;
+  }
+  [data-theme="swiss"] {
+    --bg:#f5f5f5; --card:#fff; --recess:#efefef; --line:#1a1a1a; --ink:#111; --muted:#555;
+    --accent:#e11d48; --ok:#059669; --warn:#d97706; --blue:#2563eb;
+    --key-bg:#fff; --key-shadow:0 3px 0 #1a1a1a; --key-pressed:0 1px 0 #1a1a1a; --radius:8px;
+  }
+
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page-bg); color:var(--page-ink); font-family:ui-sans-serif,system-ui,-apple-system,sans-serif; }
+  .mono { font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace; }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 20px 56px; }
+  .hero { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
+  .badge { display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; background:#1c202a; border:1px solid #2e3444; font-size:12px; font-weight:700; color:#d7dde8; }
+  .badge i { width:8px; height:8px; border-radius:50%; background:#22c55e; display:inline-block; }
+  h1 { margin:10px 0 6px; font-size:clamp(30px,4.5vw,44px); letter-spacing:-.03em; line-height:1.05; }
+  .lead { margin:0; color:var(--page-muted); max-width:640px; font-size:16px; line-height:1.5; }
+  .cmd-box { display:flex; align-items:center; gap:10px; background:#161922; border:1px solid #2e3444; border-radius:12px; padding:10px 14px; }
+  .cmd-box code { font-size:15px; color:#fff; font-weight:700; }
+  .btn { appearance:none; border:1px solid #343b4e; background:#232836; color:#fff; border-radius:9px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn.primary { background:var(--page-accent); border-color:var(--page-accent); }
+
+  .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:var(--page-panel); border:1px solid var(--page-line); border-radius:14px; padding:10px 14px; margin-bottom:18px; }
+  .group { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .lbl { font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--page-muted); font-weight:800; margin-right:4px; }
+  .chip { appearance:none; border:1px solid #303647; background:#101319; color:#cfd6e4; border-radius:999px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; }
+  .chip.on { background:var(--page-accent); border-color:var(--page-accent); color:#fff; }
+
+  .stage { display:grid; place-items:center; padding:24px 12px; background:radial-gradient(circle at 50% 0%, #1d2230 0%, #0f1115 70%); border:1px solid var(--page-line); border-radius:20px; }
+  .device { width:100%; max-width:980px; background:#1c1d22; border-radius:30px; padding:14px; border:2px solid #323642; box-shadow:0 30px 80px rgba(0,0,0,.55); transition:max-width .35s ease; }
+  .device.iphone { max-width:740px; border-radius:36px; }
+  .device.kindle { max-width:660px; background:#232323; border-radius:18px; padding:22px 26px 34px; }
+  .screen { background:var(--bg); color:var(--ink); border-radius:18px; padding:14px; transition:background .25s ease, color .25s ease; }
+  .device.kindle .screen { border-radius:4px; border:2px solid #000; }
+
+  .d-top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 12px; background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); margin-bottom:10px; }
+  .d-led { width:9px; height:9px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); display:inline-block; margin-right:8px; }
+  .d-banner { display:none; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:var(--radius); background:var(--accent); color:#fff; font-weight:700; font-size:13px; margin-bottom:10px; }
+  .d-banner.show { display:flex; }
+
+  .d-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:10px; }
+  .d-card { background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .s7 { grid-column:span 7; } .s5 { grid-column:span 5; } .s6 { grid-column:span 6; }
+  @media (max-width:760px){ .s7,.s5,.s6 { grid-column:span 12; } }
+
+  .hd { display:flex; justify-content:space-between; font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .meters { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .meter { background:var(--recess); border:1px solid var(--line); border-radius:10px; padding:8px; }
+  .big { font-size:26px; font-weight:800; line-height:1.1; }
+  .track { height:6px; background:var(--bg); border-radius:99px; overflow:hidden; margin-top:6px; border:1px solid var(--line); }
+  .fill { height:100%; background:var(--accent); transition:width .3s ease; }
+  .fill.ok { background:var(--ok); } .fill.blue { background:var(--blue); }
+  .cores { display:flex; align-items:flex-end; gap:4px; height:36px; padding:5px; background:var(--recess); border:1px solid var(--line); border-radius:9px; }
+  .cbar { flex:1; background:var(--accent); border-radius:2px 2px 0 0; transition:height .3s ease; }
+  .spark { width:100%; height:40px; background:var(--recess); border:1px solid var(--line); border-radius:9px; }
+
+  .arow { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--recess); border:1px solid var(--line); border-radius:10px; font-size:12px; }
+  .adot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:7px; background:var(--ok); }
+  .adot.wait { background:var(--accent); }
+
+  .mgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .mkey { appearance:none; border:1.5px solid var(--line); background:var(--key-bg); color:var(--ink); border-radius:12px; padding:11px; text-align:left; cursor:pointer; box-shadow:var(--key-shadow); font-family:inherit; transition:transform .08s ease; }
+  .mkey:active { transform:translateY(3px); box-shadow:var(--key-pressed); }
+  .micon { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:6px; background:var(--accent); color:#fff; font-weight:800; font-size:13px; margin-bottom:5px; }
+  .micon.g { background:var(--ok); } .micon.b { background:var(--blue); } .micon.a { background:var(--warn); }
+  .mlbl { font-weight:800; font-size:13px; }
+  .msub { font-size:11px; color:var(--muted); }
+  .term { margin:0; padding:8px 10px; border-radius:9px; background:var(--recess); border:1px solid var(--line); font-size:11px; min-height:46px; white-space:pre-wrap; }
+
+  .ports { display:flex; flex-wrap:wrap; gap:6px; }
+  .pchip { padding:5px 9px; border-radius:999px; font-size:11px; font-weight:700; background:var(--recess); border:1px solid var(--line); }
+  .pchip.open { border-color:var(--ok); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="badge"><i></i> Zero-Install · Zero-APK · Zero-Cloud · Works on iPhone, iPad, Android &amp; Kindle</span>
+        <h1>slabdesk</h1>
+        <p class="lead">Run one command, scan the QR code in your terminal, and repurpose any old phone, tablet, or Kindle into a live tactile desk panel &amp; AI coding agent HUD.</p>
+      </div>
+      <div class="cmd-box">
+        <code class="mono">npx slabdesk</code>
+        <button class="btn primary" id="copyBtn" type="button">Copy</button>
+        <a class="btn" href="https://github.com/musbabaff/slabdesk" target="_blank" rel="noreferrer">GitHub ★</a>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="group" id="themeGroup">
+        <span class="lbl">Theme</span>
+        <button class="chip on" data-t="dieter" type="button">Braun / TE</button>
+        <button class="chip" data-t="oled" type="button">OLED Black</button>
+        <button class="chip" data-t="eink" type="button">Kindle E-Ink</button>
+        <button class="chip" data-t="amber" type="button">Amber CRT</button>
+        <button class="chip" data-t="cockpit" type="button">Cockpit HUD</button>
+        <button class="chip" data-t="swiss" type="button">Swiss</button>
+      </div>
+      <div class="group">
+        <span class="lbl">Frame</span>
+        <button class="chip on" data-f="ipad" type="button">iPad</button>
+        <button class="chip" data-f="iphone" type="button">iPhone</button>
+        <button class="chip" data-f="kindle" type="button">Kindle</button>
+        <button class="btn primary" id="simPing" type="button">Simulate Claude Chime</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="device" id="deviceFrame">
+        <div class="screen">
+          <div class="d-top">
+            <div class="mono" style="font-size:12px;font-weight:800;"><span class="d-led"></span>SLABDESK // STUDIO-WORKSTATION</div>
+            <div class="mono" style="font-size:16px;font-weight:800;" id="demoClock">09:41</div>
+          </div>
+
+          <div class="d-banner" id="demoBanner">
+            <span id="demoBannerText">[Claude Code] Ready for review — All 42 tests passed in 1.8s</span>
+            <button class="chip" id="demoDismiss" type="button">Dismiss</button>
+          </div>
+
+          <div class="d-grid">
+            <div class="d-card s7">
+              <div class="hd"><span>System Telemetry</span><span class="mono">LAN 192.168.1.42:4747</span></div>
+              <div class="meters">
+                <div class="meter">
+                  <div class="hd"><span>CPU</span><span>8-core</span></div>
+                  <div class="big mono" id="dCpu">34%</div>
+                  <div class="track"><div class="fill" id="dCpuBar" style="width:34%"></div></div>
+                </div>
+                <div class="meter">
+                  <div class="hd"><span>RAM</span><span>18.6/32G</span></div>
+                  <div class="big mono" id="dMem">58%</div>
+                  <div class="track"><div class="fill ok" id="dMemBar" style="width:58%"></div></div>
+                </div>
+                <div class="meter">
+                  <div class="hd"><span>DISK</span><span>468G/1T</span></div>
+                  <div class="big mono">47%</div>
+                  <div class="track"><div class="fill blue" style="width:47%"></div></div>
+                </div>
+              </div>
+              <div class="cores" id="dCores"></div>
+              <svg class="spark" id="dSpark" viewBox="0 0 360 40" preserveAspectRatio="none"></svg>
+            </div>
+
+            <div class="d-card s5">
+              <div class="hd"><span>AI Coding Agent HUD</span><span class="mono">$7.04 today</span></div>
+              <div class="arow">
+                <div><span class="adot"></span><strong>Claude Code</strong><div class="msub mono">claude-opus-4-6 · slabdesk</div></div>
+                <div class="mono" style="text-align:right;"><strong>1.28M</strong><div class="msub">ACTIVE · $4.62</div></div>
+              </div>
+              <div class="arow">
+                <div><span class="adot wait"></span><strong>Codex CLI</strong><div class="msub mono">gpt-5.3-codex · api-core</div></div>
+                <div class="mono" style="text-align:right;"><strong>412k</strong><div class="msub">WAITING · $1.48</div></div>
+              </div>
+              <div class="arow">
+                <div><span class="adot" style="background:var(--muted)"></span><strong>Antigravity</strong><div class="msub mono">gemini-3-pro · web-ui</div></div>
+                <div class="mono" style="text-align:right;"><strong>295k</strong><div class="msub">IDLE · $0.94</div></div>
+              </div>
+            </div>
+
+            <div class="d-card s6">
+              <div class="hd"><span>Tactile Macro Deck</span><span class="mono">Tap any pad</span></div>
+              <div class="mgrid">
+                <button class="mkey" data-out="## main...origin/main\n M src/ui.ts\n M src/qr.ts" type="button">
+                  <span class="micon">⎇</span><div class="mlbl">Git Status</div><div class="msub">Working tree</div>
+                </button>
+                <button class="mkey" data-out="✔ 8 tests passed (0 failed) in 312ms" type="button">
+                  <span class="micon g">▶</span><div class="mlbl">Run Tests</div><div class="msub">pnpm test</div>
+                </button>
+                <button class="mkey" data-out="074ffa4 feat: add zero-JS Kindle E-Ink mode\n9b21d3e feat: ISO 18004 QR encoder" type="button">
+                  <span class="micon b">◉</span><div class="mlbl">Recent Log</div><div class="msub">Last 5 commits</div>
+                </button>
+                <button class="mkey" data-out="Pinged :3000 (2ms), :5173 (1ms), :5432 (3ms), :11434 (4ms)" type="button">
+                  <span class="micon a">⚡</span><div class="mlbl">Probe Ports</div><div class="msub">Dev radar</div>
+                </button>
+              </div>
+              <pre class="term mono" id="dTerm">Tap any tactile hardware pad above to preview instant macro execution.</pre>
+            </div>
+
+            <div class="d-card s6">
+              <div class="hd"><span>Local Dev Radar</span><span class="mono">4 listening</span></div>
+              <div class="ports mono">
+                <span class="pchip open">● :3000 Next.js</span>
+                <span class="pchip open">● :5173 Vite</span>
+                <span class="pchip open">● :5432 Postgres</span>
+                <span class="pchip">○ :6379 Redis</span>
+                <span class="pchip open">● :11434 Ollama</span>
+              </div>
+              <div class="arow" style="margin-top:4px;">
+                <div class="mono"><strong>slabdesk</strong> · main</div>
+                <span class="pchip open">2 modified</span>
+              </div>
+              <div class="arow">
+                <div class="mono"><strong>api-core</strong> · feat/rate-limiter</div>
+                <span class="pchip open">clean</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  var audioCtx = null;
+  function beep(freq, dur) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', function() {
+    navigator.clipboard && navigator.clipboard.writeText('npx slabdesk');
+    this.textContent = 'Copied!';
+    setTimeout(function() { document.getElementById('copyBtn').textContent = 'Copy'; }, 1400);
+  });
+
+  document.querySelectorAll('#themeGroup .chip').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      beep(620, 0.03);
+      document.querySelectorAll('#themeGroup .chip').forEach(function(b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      document.documentElement.setAttribute('data-theme', btn.getAttribute('data-t'));
+    });
+  });
+
+  document.querySelectorAll('[data-f]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      beep(520, 0.03);
+      document.querySelectorAll('[data-f]').forEach(function(b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      var f = btn.getAttribute('data-f');
+      var frame = document.getElementById('deviceFrame');
+      frame.className = 'device' + (f === 'ipad' ? '' : ' ' + f);
+      if (f === 'kindle') {
+        document.documentElement.setAttribute('data-theme', 'eink');
+      }
+    });
+  });
+
+  document.querySelectorAll('.mkey').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      beep(680, 0.035);
+      document.getElementById('dTerm').textContent = '[OK · 38ms]\n' + btn.getAttribute('data-out');
+    });
+  });
+
+  document.getElementById('simPing').addEventListener('click', function() {
+    beep(587, 0.14); setTimeout(function() { beep(880, 0.22); }, 130);
+    document.getElementById('demoBanner').classList.add('show');
+  });
+  document.getElementById('demoDismiss').addEventListener('click', function() {
+    document.getElementById('demoBanner').classList.remove('show');
+  });
+
+  var hist = [28, 31, 35, 42, 39, 34, 30, 36, 44, 48, 41, 37, 33, 38, 45, 40, 34, 32];
+  var tick = 0;
+  function step() {
+    tick++;
+    var cpu = Math.max(12, Math.min(89, Math.round(38 + Math.sin(tick * 0.4) * 18 + Math.cos(tick * 0.17) * 9)));
+    var mem = Math.max(48, Math.min(76, Math.round(58 + Math.sin(tick * 0.15) * 5)));
+    hist.push(cpu); if (hist.length > 28) hist.shift();
+    document.getElementById('dCpu').textContent = cpu + '%';
+    document.getElementById('dCpuBar').style.width = cpu + '%';
+    document.getElementById('dMem').textContent = mem + '%';
+    document.getElementById('dMemBar').style.width = mem + '%';
+    var cores = '';
+    for (var i = 0; i < 8; i++) {
+      var v = Math.max(10, Math.min(96, Math.round(cpu + Math.sin(tick * 0.6 + i * 1.2) * 18)));
+      cores += '<div class="cbar" style="height:' + v + '%"></div>';
+    }
+    document.getElementById('dCores').innerHTML = cores;
+    var pts = hist.map(function(v, idx) {
+      return ((idx / (hist.length - 1)) * 360).toFixed(1) + ',' + (37 - (v / 100) * 32).toFixed(1);
+    }).join(' ');
+    document.getElementById('dSpark').innerHTML = '<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" points="' + pts + '"/>';
+    var d = new Date();
+    document.getElementById('demoClock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  step();
+  setInterval(step, 1400);
+})();
+</script>
+</body>
+</html>

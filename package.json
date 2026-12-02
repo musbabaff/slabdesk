@@ -1,0 +1,65 @@
+{
+  "name": "slabdesk",
+  "version": "0.1.0",
+  "description": "Turn any old iPhone, iPad, Android, or Kindle into a zero-install hardware desk panel and AI coding agent HUD over local Wi-Fi.",
+  "license": "MIT",
+  "author": "Mustafa Babayev <musbabaff@users.noreply.github.com>",
+  "homepage": "https://musbabaff.github.io/slabdesk/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/musbabaff/slabdesk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/musbabaff/slabdesk/issues"
+  },
+  "keywords": [
+    "desk-panel",
+    "system-monitor",
+    "stream-deck",
+    "iphone",
+    "ipad",
+    "kindle",
+    "e-ink",
+    "claude-code",
+    "ai-agents",
+    "qr-code",
+    "pwa",
+    "local-first",
+    "zero-dependencies",
+    "developer-tools"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "slabdesk": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "clean": "node -e \"const fs=require('node:fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('dist-test',{recursive:true,force:true})\"",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "pnpm build && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
+    "verify": "pnpm typecheck && pnpm test",
+    "prepublishOnly": "pnpm clean && pnpm verify"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

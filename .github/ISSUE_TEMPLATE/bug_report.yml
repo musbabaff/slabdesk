@@ -1,0 +1,18 @@
+name: Bug Report
+description: Report a bug on a desktop OS or mobile/Kindle browser
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Desktop OS & Device Browser
+      placeholder: "e.g., macOS 15 + Node 22, iPhone 8 iOS 16 Safari / Kindle Paperwhite"
+    validations:
+      required: true
